@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Shreeparna</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Zen+Kurenaido&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --ink: #1a1410;
+    --sage: #7a9e7e;
+    --dusty-rose: #c9a0a0;
+    --warm-gold: #c4935a;
+    --mist: #d4cfc6;
+    --deep-forest: #2d4a35;
+    --paper: #faf7f2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  /* ── UNLOCK SCREEN ── */
+  #unlock-screen {
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--ink);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2rem;
+    transition: opacity 1.2s ease, visibility 1.2s ease;
+  }
+  #unlock-screen.hidden { opacity: 0; visibility: hidden; }
+
+  .unlock-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 5rem;
+    color: var(--dusty-rose);
+    opacity: 0.3;
+    letter-spacing: 0.5rem;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .unlock-prompt {
+    color: var(--mist);
+    font-size: 1.1rem;
+    font-style: italic;
+    letter-spacing: 0.1rem;
+    opacity: 0.7;
+  }
+
+  .unlock-input-wrap {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  }
+
+  #name-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--dusty-rose);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-style: italic;
+    text-align: center;
+    padding: 0.5rem 1rem;
+    outline: none;
+    letter-spacing: 0.15rem;
+    width: 260px;
+    caret-color: var(--dusty-rose);
+  }
+
+  #name-input::placeholder { color: rgba(213,207,198,0.3); }
+
+  #unlock-btn {
+    background: transparent;
+    border: 1px solid rgba(201,160,160,0.4);
+    color: var(--dusty-rose);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.25rem;
+    text-transform: uppercase;
+    padding: 0.6rem 2rem;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    margin-top: 0.5rem;
+  }
+  #unlock-btn:hover { background: rgba(201,160,160,0.08); border-color: var(--dusty-rose); }
+
+  #unlock-error {
+    color: rgba(201,160,160,0.6);
+    font-style: italic;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.4s;
+    min-height: 1.2rem;
+  }
+  #unlock-error.show { opacity: 1; }
+
+  /* ── MAIN JOURNEY ── */
+  #journey {
+    position: fixed; inset: 0;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    overflow: hidden;
+  }
+  #journey.visible { opacity: 1; }
+
+  /* ── CANVAS FOR PARTICLES ── */
+  #particle-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ── SCENES ── */
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    pointer-events: none;
+  }
+  .scene.active { opacity: 1; pointer-events: all; }
+
+  /* ── SCENE 1 — BAMBOO FOREST ── */
+  #scene-1 {
+    background: linear-gradient(180deg,
+      #0d1a12 0%,
+      #162a1e 30%,
+      #1d3828 60%,
+      #0f1f16 100%);
+  }
+
+  .bamboo-container {
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+
+  .bamboo {
+    position: absolute;
+    bottom: 0;
+    width: 18px;
+    background: linear-gradient(180deg, #3a6b45, #2d5538, #1e3d28);
+    border-radius: 3px 3px 0 0;
+    transform-origin: bottom center;
+  }
+  .bamboo::before {
+    content: '';
+    position: absolute;
+    left: -2px; right: -2px;
+    background: rgba(255,255,255,0.06);
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  .mist-layer {
+    position: absolute;
+    left: -10%; right: -10%;
+    height: 180px;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(180,200,190,0.06) 40%,
+      rgba(180,200,190,0.12) 60%,
+      transparent 100%);
+    animation: mistDrift 8s ease-in-out infinite alternate;
+    border-radius: 50%;
+  }
+
+  .scene-1-text {
+    position: relative; z-index: 10;
+    text-align: center;
+  }
+
+  .japanese-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    color: var(--sage);
+    letter-spacing: 0.6rem;
+    opacity: 0;
+    animation: fadeUp 1.5s ease 0.5s forwards;
+    margin-bottom: 2rem;
+  }
+
+  .dedication {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.05rem;
+    line-height: 1.3;
+    opacity: 0;
+    animation: fadeUp 1.5s ease 1.2s forwards;
+  }
+
+  .dedication em {
+    font-style: italic;
+    color: var(--dusty-rose);
+  }
+
+  .scene-nav {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.5);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3rem;
+    text-transform: uppercase;
+    padding: 0.7rem 2.2rem;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    animation: pulseBtn 3s ease-in-out infinite;
+  }
+  .nav-btn:hover {
+    border-color: rgba(255,255,255,0.5);
+    color: rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.04);
+  }
+
+  /* ── SCENE 2 — CHERRY BLOSSOM / MESSAGE ── */
+  #scene-2 {
+    background: linear-gradient(160deg,
+      #1a0f14 0%,
+      #2a1520 35%,
+      #1f1018 70%,
+      #150c12 100%);
+  }
+
+  .blossom-tree {
+    position: absolute;
+    bottom: 0; left: -5%;
+    width: 55%;
+    height: 90%;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .message-card {
+    position: relative; z-index: 10;
+    max-width: 560px;
+    padding: 3.5rem 4rem;
+    text-align: center;
+    background: rgba(250,247,242,0.04);
+    border: 1px solid rgba(201,160,160,0.15);
+    backdrop-filter: blur(8px);
+  }
+
+  .message-card::before {
+    content: '❧';
+    display: block;
+    color: var(--dusty-rose);
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.6;
+  }
+
+  .message-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.9;
+    letter-spacing: 0.02rem;
+    opacity: 0;
+  }
+
+  .message-text.visible { animation: fadeUp 1.8s ease forwards; }
+
+  .message-signature {
+    margin-top: 2.5rem;
+    font-family: 'Zen Kurenaido', sans-serif;
+    font-size: 1.3rem;
+    color: var(--dusty-rose);
+    opacity: 0;
+    letter-spacing: 0.1rem;
+  }
+  .message-signature.visible { animation: fadeUp 1.8s ease 0.6s forwards; }
+
+  .message-card::after {
+    content: '❧';
+    display: block;
+    color: var(--dusty-rose);
+    font-size: 1.4rem;
+    margin-top: 1.5rem;
+    opacity: 0.6;
+    transform: rotate(180deg);
+  }
+
+  /* ── SCENE 3 — GIFT REVEAL ── */
+  #scene-3 {
+    background: linear-gradient(180deg,
+      #0c0f1a 0%,
+      #111624 40%,
+      #0e1320 100%);
+  }
+
+  .stars {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+  }
+
+  .lantern-wrap {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 2rem;
+  }
+
+  .lantern {
+    width: 90px; height: 120px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    animation: lanternFloat 4s ease-in-out infinite;
+  }
+  .lantern:hover { transform: scale(1.05) translateY(-4px); }
+
+  .lantern-body {
+    width: 90px; height: 110px;
+    background: radial-gradient(ellipse at 40% 35%, #f5c46a, #e8932a, #c4601a);
+    border-radius: 45px / 55px;
+    position: relative;
+    box-shadow:
+      0 0 30px rgba(244,177,80,0.5),
+      0 0 80px rgba(244,177,80,0.25),
+      inset 0 0 20px rgba(255,220,100,0.3);
+    overflow: hidden;
+  }
+
+  .lantern-body::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent, transparent 14px,
+      rgba(0,0,0,0.12) 14px, rgba(0,0,0,0.12) 15px
+    );
+    border-radius: inherit;
+  }
+
+  .lantern-body::after {
+    content: '🌸';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 2rem;
+    filter: brightness(0) invert(1);
+    opacity: 0.2;
+  }
+
+  .lantern-top, .lantern-bottom {
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    background: #8B4513;
+    border-radius: 3px;
+  }
+  .lantern-top { top: -8px; width: 50px; height: 10px; }
+  .lantern-bottom { bottom: -8px; width: 50px; height: 10px; }
+
+  .lantern-string {
+    position: absolute;
+    top: -28px; left: 50%;
+    transform: translateX(-50%);
+    width: 2px; height: 25px;
+    background: rgba(255,255,255,0.3);
+  }
+
+  .lantern-hint {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.25rem;
+    text-transform: uppercase;
+    color: rgba(244,177,80,0.5);
+    animation: pulseBtn 2.5s ease-in-out infinite;
+  }
+
+  /* ── SCENE 4 — ENVELOPE / CREDENTIALS ── */
+  #scene-4 {
+    background: linear-gradient(150deg,
+      #0c0f1a 0%,
+      #141a2e 50%,
+      #0c0f1a 100%);
+    display: none;
+  }
+  #scene-4.active { display: flex; }
+
+  .envelope-area {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 2.5rem;
+  }
+
+  .reveal-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.5rem;
+    color: var(--sage);
+    text-align: center;
+  }
+
+  .envelope {
+    width: 320px; height: 210px;
+    position: relative;
+    cursor: pointer;
+    perspective: 800px;
+  }
+
+  .envelope-body {
+    width: 100%; height: 100%;
+    background: linear-gradient(145deg, #f5f0e8, #ece5d8);
+    border-radius: 4px;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    overflow: hidden;
+  }
+
+  .envelope-body::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(135deg, rgba(201,160,160,0.2) 0%, transparent 50%),
+      linear-gradient(225deg, rgba(201,160,160,0.15) 0%, transparent 50%);
+  }
+
+  .envelope-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(160deg, #e8ddd0, #d8cfc3);
+    clip-path: polygon(0 0, 100% 0, 50% 80%);
+    transform-origin: top center;
+    transition: transform 0.8s cubic-bezier(0.4,0,0.2,1);
+    z-index: 2;
+  }
+  .envelope-flap.open {
+    transform: rotateX(180deg) translateY(-4px);
+  }
+
+  .wax-seal {
+    position: absolute;
+    top: 38%; left: 50%; transform: translate(-50%, -50%);
+    width: 44px; height: 44px;
+    background: radial-gradient(circle, #c0392b, #922b21);
+    border-radius: 50%;
+    z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    transition: opacity 0.4s ease;
+  }
+
+  .envelope-lines {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 55%;
+    padding: 1rem 1.5rem 1rem;
+    display: flex; flex-direction: column;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .env-line {
+    height: 1px;
+    background: rgba(100,80,60,0.15);
+    border-radius: 1px;
+    width: 80%;
+  }
+
+  .envelope-hint {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.25rem;
+    text-transform: uppercase;
+    color: rgba(244,177,80,0.5);
+    animation: pulseBtn 2.5s ease-in-out infinite;
+  }
+
+  /* Credentials reveal */
+  .credentials-card {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: center;
+    max-width: 400px;
+    animation: fadeUp 1s ease forwards;
+  }
+  .credentials-card.show { display: flex; }
+
+  .cred-header {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.4rem;
+    color: var(--sage);
+  }
+
+  .cred-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    color: var(--mist);
+    line-height: 1.7;
+    opacity: 0.8;
+  }
+
+  .cred-box {
+    background: rgba(250,247,242,0.05);
+    border: 1px solid rgba(201,160,160,0.2);
+    padding: 1.5rem 2.5rem;
+    width: 100%;
+  }
+
+  .cred-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.5rem 0;
+  }
+  .cred-row + .cred-row {
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .cred-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2rem;
+    text-transform: uppercase;
+    color: var(--dusty-rose);
+    opacity: 0.7;
+  }
+
+  .cred-value {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    color: var(--cream);
+    letter-spacing: 0.05rem;
+  }
+
+  .begin-btn {
+    background: transparent;
+    border: 1px solid var(--warm-gold);
+    color: var(--warm-gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    letter-spacing: 0.3rem;
+    text-transform: uppercase;
+    padding: 0.9rem 3rem;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 0.5rem;
+  }
+  .begin-btn:hover {
+    background: rgba(196,147,90,0.1);
+    box-shadow: 0 0 20px rgba(196,147,90,0.2);
+  }
+
+  .closing-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.4rem;
+    color: var(--sage);
+    opacity: 0.6;
+    margin-top: 0.5rem;
+  }
+
+  /* ── PROGRESS DOTS ── */
+  .dots {
+    position: fixed;
+    right: 2rem; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 0.7rem;
+    z-index: 50;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+  .dot.active {
+    background: var(--dusty-rose);
+    box-shadow: 0 0 8px rgba(201,160,160,0.5);
+    height: 18px;
+    border-radius: 3px;
+  }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes lanternFloat {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+  }
+  @keyframes mistDrift {
+    0% { transform: translateX(-4%) scaleY(1); opacity: 0.6; }
+    100% { transform: translateX(4%) scaleY(1.15); opacity: 1; }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+  @keyframes pulseBtn {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg) translateX(60px); opacity: 0; }
+  }
+  @keyframes blossomFloat {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+  }
+  @keyframes lanternReveal {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.8; box-shadow: 0 0 60px rgba(244,177,80,0.8); }
+    100% { transform: scale(0) translateY(-60px); opacity: 0; }
+  }
+
+  /* ── SVG TREE ── */
+  .blossom-tree svg { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+
+<!-- UNLOCK SCREEN -->
+<div id="unlock-screen">
+  <div class="unlock-kanji">桜</div>
+  <p class="unlock-prompt">Enter your name to begin</p>
+  <div class="unlock-input-wrap">
+    <input type="text" id="name-input" placeholder="Your name..." autocomplete="off" />
+    <button id="unlock-btn" onclick="tryUnlock()">Open</button>
+    <p id="unlock-error">That doesn't seem right...</p>
+  </div>
+</div>
+
+<!-- MAIN JOURNEY -->
+<div id="journey">
+
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Progress dots -->
+  <div class="dots">
+    <div class="dot active" onclick="goToScene(1)"></div>
+    <div class="dot" onclick="goToScene(2)"></div>
+    <div class="dot" onclick="goToScene(3)"></div>
+    <div class="dot" onclick="goToScene(4)"></div>
+  </div>
+
+  <!-- SCENE 1 — BAMBOO FOREST -->
+  <div class="scene active" id="scene-1">
+    <div class="bamboo-container" id="bamboo-container"></div>
+    <div class="mist-layer" style="top:45%"></div>
+    <div class="mist-layer" style="top:60%; opacity:0.5; animation-delay:-4s;"></div>
+
+    <div class="scene-1-text">
+      <div class="japanese-title">一周年記念</div>
+      <div class="dedication">For <em>Shreeparna</em>,<br>with all my heart.</div>
+    </div>
+
+    <div class="scene-nav">
+      <button class="nav-btn" onclick="goToScene(2)">Continue ↓</button>
+    </div>
+  </div>
+
+  <!-- SCENE 2 — MESSAGE -->
+  <div class="scene" id="scene-2">
+    <!-- SVG blossom tree -->
+    <div class="blossom-tree">
+      <svg viewBox="0 0 400 600" fill="none" xmlns="http://www.w3.org/2000/svg" opacity="0.9">
+        <path d="M200 600 C200 600 195 450 190 380 C185 310 170 280 150 240" stroke="#5a2d3a" stroke-width="18" stroke-linecap="round"/>
+        <path d="M190 380 C190 380 160 340 130 300 C100 260 80 230 60 200" stroke="#5a2d3a" stroke-width="10" stroke-linecap="round"/>
+        <path d="M180 320 C180 320 210 280 230 240 C250 200 260 170 270 140" stroke="#5a2d3a" stroke-width="8" stroke-linecap="round"/>
+        <path d="M150 240 C150 240 120 210 100 170 C80 130 75 100 70 70" stroke="#5a2d3a" stroke-width="7" stroke-linecap="round"/>
+        <path d="M155 250 C155 250 180 220 200 185 C220 150 225 120 230 90" stroke="#5a2d3a" stroke-width="6" stroke-linecap="round"/>
+        <!-- Blossom clusters -->
+        <circle cx="70" cy="65" r="38" fill="rgba(210,140,160,0.5)"/>
+        <circle cx="95" cy="40" r="28" fill="rgba(220,160,175,0.45)"/>
+        <circle cx="50" cy="50" r="25" fill="rgba(200,120,145,0.4)"/>
+        <circle cx="230" cy="85" r="40" fill="rgba(210,140,160,0.5)"/>
+        <circle cx="255" cy="60" r="30" fill="rgba(220,160,175,0.45)"/>
+        <circle cx="265" cy="135" r="32" fill="rgba(200,120,145,0.4)"/>
+        <circle cx="60" cy="195" r="30" fill="rgba(210,140,160,0.45)"/>
+        <circle cx="130" cy="295" r="25" fill="rgba(210,140,160,0.35)"/>
+      </svg>
+    </div>
+
+    <div class="message-card">
+      <p class="message-text" id="msg-text">
+        The last year has been the cherry blossom path in my life's road.<br><br>
+        I have been cared for, loved, supported and healed.<br><br>
+        I hope to walk many more such years with you.
+      </p>
+      <p class="message-signature" id="msg-sig">— Sudipto</p>
+    </div>
+
+    <div class="scene-nav">
+      <button class="nav-btn" onclick="goToScene(3)">Continue ↓</button>
+    </div>
+  </div>
+
+  <!-- SCENE 3 — LANTERN / GIFT REVEAL -->
+  <div class="scene" id="scene-3">
+    <!-- Stars -->
+    <div class="stars" id="stars"></div>
+
+    <div class="lantern-wrap">
+      <div style="text-align:center; margin-bottom:1rem;">
+        <div style="font-family:'Noto Serif JP',serif; font-size:0.85rem; letter-spacing:0.5rem; color:var(--sage); margin-bottom:0.8rem; opacity:0.8;">贈り物</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:clamp(1.4rem,3vw,2rem); font-weight:300; color:var(--cream); font-style:italic;">A gift for your journey</div>
+      </div>
+
+      <div class="lantern" id="lantern" onclick="revealGift()">
+        <div class="lantern-string"></div>
+        <div class="lantern-top"></div>
+        <div class="lantern-body"></div>
+        <div class="lantern-bottom"></div>
+      </div>
+
+      <div class="lantern-hint" id="lantern-hint">Touch the lantern</div>
+    </div>
+  </div>
+
+  <!-- SCENE 4 — ENVELOPE / CREDENTIALS -->
+  <div class="scene" id="scene-4">
+    <div class="stars" id="stars-4"></div>
+
+    <div class="envelope-area">
+      <!-- Envelope (shown first) -->
+      <div id="envelope-container">
+        <div class="reveal-title">Your gift awaits inside<br><span style="font-size:0.75rem; opacity:0.5; letter-spacing:0.3rem;">— open the envelope —</span></div>
+
+        <div class="envelope" id="envelope" onclick="openEnvelope()">
+          <div class="envelope-body">
+            <div class="envelope-lines">
+              <div class="env-line"></div>
+              <div class="env-line" style="width:60%"></div>
+              <div class="env-line" style="width:70%"></div>
+            </div>
+          </div>
+          <div class="envelope-flap" id="env-flap"></div>
+          <div class="wax-seal" id="wax-seal">🌸</div>
+        </div>
+
+        <div class="envelope-hint" id="env-hint">Click to open</div>
+      </div>
+
+      <!-- Credentials (shown after opening) -->
+      <div class="credentials-card" id="cred-card">
+        <div class="cred-header">日本語ポッド101 — JapanesePod101</div>
+        <p class="cred-note">Your subscription is ready. Japan is waiting for you.</p>
+
+        <div class="cred-box">
+          <div class="cred-row">
+            <span class="cred-label">Login</span>
+            <span class="cred-value">tinnisgift@gmail.com</span>
+          </div>
+          <div class="cred-row">
+            <span class="cred-label">Password</span>
+            <span class="cred-value">"Your nick name with a capital T"@1234</span>
+          </div>
+        </div>
+
+        <a href="https://www.japanesepod101.com" target="_blank" class="begin-btn">Begin Your Journey →</a>
+        <div class="closing-kanji">あなたの夢を応援しています</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:0.8rem; font-style:italic; color:var(--mist); opacity:0.4; letter-spacing:0.05rem;">"I am rooting for your dreams"</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end #journey -->
+
+<script>
+// ── UNLOCK ──
+function tryUnlock() {
+  const val = document.getElementById('name-input').value.trim().toLowerCase();
+  const accepted = ['shreeparna', 'shree'];
+  if (accepted.includes(val)) {
+    document.getElementById('unlock-screen').classList.add('hidden');
+    const j = document.getElementById('journey');
+    j.style.opacity = '0';
+    j.style.display = 'block'; // ensure visible
+    setTimeout(() => {
+      j.classList.add('visible');
+      j.style.opacity = '';
+    }, 300);
+    initParticles();
+    buildBamboo();
+    buildStars();
+  } else {
+    const err = document.getElementById('unlock-error');
+    err.classList.add('show');
+    setTimeout(() => err.classList.remove('show'), 2000);
+  }
+}
+
+document.getElementById('name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') tryUnlock();
+});
+
+// ── SCENE NAVIGATION ──
+let currentScene = 1;
+
+function goToScene(n) {
+  const prev = document.getElementById('scene-' + currentScene);
+  const next = document.getElementById('scene-' + n);
+  if (!next || n === currentScene) return;
+
+  prev.classList.remove('active');
+  next.classList.add('active');
+
+  // Trigger text animations on scene 2
+  if (n === 2) {
+    setTimeout(() => {
+      document.getElementById('msg-text').classList.add('visible');
+      document.getElementById('msg-sig').classList.add('visible');
+    }, 300);
+  }
+
+  // Build stars for scene 4
+  if (n === 4) buildStars4();
+
+  // Update dots
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i + 1 === n);
+  });
+
+  currentScene = n;
+}
+
+// ── LANTERN CLICK → GIFT ──
+function revealGift() {
+  const lantern = document.getElementById('lantern');
+  const hint = document.getElementById('lantern-hint');
+  hint.style.opacity = '0';
+  lantern.style.animation = 'none';
+  lantern.style.transition = 'transform 0.6s ease, opacity 0.6s ease, box-shadow 0.6s ease';
+  lantern.style.transform = 'scale(1.4) translateY(-20px)';
+  lantern.style.boxShadow = '0 0 80px rgba(244,177,80,0.8)';
+  lantern.style.opacity = '0';
+
+  // Burst particles
+  burstPetals();
+
+  setTimeout(() => {
+    goToScene(4);
+  }, 900);
+}
+
+// ── ENVELOPE ──
+function openEnvelope() {
+  const flap = document.getElementById('env-flap');
+  const seal = document.getElementById('wax-seal');
+  const hint = document.getElementById('env-hint');
+
+  seal.style.opacity = '0';
+  hint.style.opacity = '0';
+  flap.classList.add('open');
+
+  setTimeout(() => {
+    document.getElementById('envelope-container').style.display = 'none';
+    document.getElementById('cred-card').classList.add('show');
+  }, 900);
+}
+
+// ── BAMBOO FOREST ──
+function buildBamboo() {
+  const container = document.getElementById('bamboo-container');
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('div');
+    b.className = 'bamboo';
+    const left = (i / count) * 110 - 5;
+    const h = 40 + Math.random() * 55;
+    const delay = Math.random() * 4;
+    const dur = 3 + Math.random() * 4;
+    b.style.cssText = `
+      left:${left}%;
+      height:${h}vh;
+      width:${10 + Math.random()*10}px;
+      opacity:${0.3 + Math.random()*0.5};
+      animation: float ${dur}s ease-in-out ${delay}s infinite;
+    `;
+    // Add segments
+    const segs = Math.floor(h / 8);
+    for (let s = 0; s < segs; s++) {
+      const seg = document.createElement('div');
+      seg.style.cssText = `position:absolute; left:-2px; right:-2px; top:${(s/segs)*100}%; height:2px; background:rgba(0,0,0,0.2); border-radius:1px;`;
+      b.appendChild(seg);
+    }
+    container.appendChild(b);
+  }
+}
+
+// ── STARS ──
+function buildStars() {
+  // not needed for scene 3 since buildStars() is called at init but stars are in scene 3
+}
+function buildStars4() {
+  ['stars', 'stars-4'].forEach(id => {
+    const container = document.getElementById(id);
+    if (!container || container.children.length) return;
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2 + 0.5;
+      s.style.cssText = `
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        width:${size}px; height:${size}px;
+        --dur:${2+Math.random()*4}s;
+        animation-delay:${Math.random()*4}s;
+      `;
+      container.appendChild(s);
+    }
+  });
+}
+
+// ── PARTICLE CANVAS (petals) ──
+let canvas, ctx, petals = [];
+
+function initParticles() {
+  canvas = document.getElementById('particle-canvas');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  spawnPetals(12);
+  requestAnimationFrame(animatePetals);
+}
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function spawnPetals(n) {
+  for (let i = 0; i < n; i++) {
+    petals.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 200,
+      size: 4 + Math.random() * 5,
+      speedY: 0.5 + Math.random() * 1,
+      speedX: (Math.random() - 0.5) * 0.6,
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.04,
+      opacity: 0.4 + Math.random() * 0.4,
+      color: Math.random() > 0.5 ? '#c9a0a0' : '#e8c0c0'
+    });
+  }
+}
+
+function burstPetals() {
+  spawnPetals(30);
+}
+
+function animatePetals() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  petals = petals.filter(p => p.y < canvas.height + 30);
+
+  if (petals.length < 15) spawnPetals(3);
+
+  petals.forEach(p => {
+    p.y += p.speedY;
+    p.x += p.speedX + Math.sin(p.y * 0.01) * 0.3;
+    p.rotation += p.rotSpeed;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = p.opacity;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    // Petal shape
+    ctx.ellipse(0, 0, p.size, p.size * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  requestAnimationFrame(animatePetals);
+}
+</script>
+</body>
+</html>
